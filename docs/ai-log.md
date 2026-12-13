@@ -13,3 +13,7 @@ Three lines per working session: date / what AI did / what Leon decided.
 - AI: brought the stack up for Leon's first trial (env-controlled COOKIE_SECURE flag for plain-http Safari), verified the live pipeline end-to-end with real API keys, and delivered a full Cantonese user tutorial + test cases.
 - AI: plan 003 UI redesign — wrote tokens.css + rewrote app.css as the "Editorial Intelligence" design system, drew the thread-stitch R logo (inline SVG + favicon), rebuilt Nav/Login, dispatched two implementer agents for per-page JSX classes, fixed an input-specificity bug and a drop-zone guard found in Playwright screenshot QA (12 shots, 2 rounds), verification notes 009.
 - Leon: reported the UI as too crude and requested a premium-minimal redesign with animations and a logo; chose Editorial Intelligence direction, thread-stitch R mark, and ruled the export deliverable untouched; approved plan 003.
+
+## 2026-12-13
+- AI: Added Mermaid diagrams for the workflow and system architecture to the README and verified both in Chromium.
+- Leon: Approved both previews and requested publication on GitHub main.

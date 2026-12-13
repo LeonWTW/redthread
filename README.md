@@ -10,6 +10,113 @@ RedThread is the production line that fixes this. The analyst captures posts (sc
 
 A core design principle: the app is a factory, not the product. The weekly report is the product. The platform exists to make producing that report fast, verifiable, and repeatable by a single analyst.
 
+## How RedThread Works
+
+```mermaid
+flowchart TD
+    A["📱 Xiaohongshu · 小红书<br/>Beauty & Wellness Content"]
+    B["📥 Manual Capture<br/>Screenshots · URLs · CSV"]
+
+    A --> B
+
+    subgraph Processing["AI Processing Pipeline"]
+        direction TB
+        C["OCR<br/>Extract Chinese Text"]
+        D["Translation<br/>Chinese → English"]
+        E["Entity Extraction<br/>Brands · Products · Ingredients"]
+        F["Embedding<br/>Generate Semantic Vectors"]
+        C --> D --> E --> F
+    end
+
+    B --> C
+
+    subgraph Workspace["Analyst Workspace"]
+        direction TB
+        G["01 · Inbox<br/>Monitor Processing & Retry"]
+        H["02 · Triage<br/>Review, Correct & Annotate"]
+        I["03 · Library<br/>Bilingual Semantic Search"]
+        J["04 · Report Editor<br/>Write Claims with Citations"]
+        K["05 · Export Preview<br/>Review Final Report"]
+        G --> H --> I --> J --> K
+    end
+
+    F --> G
+    H -.->|Corrections trigger re-embedding| F
+
+    K --> L["📄 Confidential PDF<br/>Client Deliverable"]
+    K --> M["🌐 Public HTML<br/>Web Publication"]
+
+    classDef source fill:#FEE2E2,stroke:#DC2626,color:#991B1B
+    classDef ai fill:#EDE9FE,stroke:#8B5CF6,color:#4C1D95
+    classDef app fill:#DBEAFE,stroke:#3B82F6,color:#1E3A8A
+    classDef output fill:#D1FAE5,stroke:#10B981,color:#065F46
+
+    class A,B source
+    class C,D,E,F ai
+    class G,H,I,J,K app
+    class L,M output
+
+    style Processing fill:#F5F3FF,stroke:#A78BFA,color:#4C1D95
+    style Workspace fill:#EFF6FF,stroke:#60A5FA,color:#1E3A8A
+```
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    User(["👤 Analyst"])
+
+    subgraph Frontend["Frontend"]
+        React["React + Vite<br/>Five-Screen Web Application"]
+    end
+
+    subgraph Backend["Backend"]
+        API["Flask REST API<br/>Authentication · Capture · Search<br/>Reports · Citation Enforcement"]
+        Redis["Redis<br/>Message Broker"]
+        Worker["Celery Workers<br/>OCR · Translate · Extract · Embed"]
+        Export["Jinja2 + Playwright<br/>Report Rendering"]
+    end
+
+    subgraph Storage["Data Storage"]
+        PG[("PostgreSQL<br/>Posts · Annotations<br/>Reports · Citations")]
+        QD[("Qdrant<br/>Vector Database")]
+        Media[("Private Media Storage<br/>Source Screenshots")]
+    end
+
+    AI["AI Provider APIs<br/>Vision · Language · Embeddings"]
+    Output["📄 PDF & HTML Reports"]
+
+    User --> React
+    React <-->|REST API| API
+    API -->|Queue tasks| Redis
+    Redis --> Worker
+    Worker <-->|Provider interfaces| AI
+    API <--> PG
+    API <-->|Semantic search| QD
+    API <--> Media
+    Worker -->|Save results| PG
+    Worker -->|Store vectors| QD
+    Media -->|Read images| Worker
+    API --> Export
+    Export --> Output
+
+    classDef frontend fill:#DBEAFE,stroke:#3B82F6,color:#1E3A8A
+    classDef backend fill:#EDE9FE,stroke:#8B5CF6,color:#4C1D95
+    classDef database fill:#FEF3C7,stroke:#F59E0B,color:#92400E
+    classDef external fill:#FEE2E2,stroke:#DC2626,color:#991B1B
+    classDef result fill:#D1FAE5,stroke:#10B981,color:#065F46
+
+    class React frontend
+    class API,Redis,Worker,Export backend
+    class PG,QD,Media database
+    class AI external
+    class Output result
+
+    style Frontend fill:#EFF6FF,stroke:#60A5FA,color:#1E3A8A
+    style Backend fill:#F5F3FF,stroke:#A78BFA,color:#4C1D95
+    style Storage fill:#FFFBEB,stroke:#FBBF24,color:#92400E
+```
+
 ## Current Status
 
 Sprint 2 — the five-screen MVP is implemented (M0–M7 verified; see [docs/verification/](docs/verification/)):
